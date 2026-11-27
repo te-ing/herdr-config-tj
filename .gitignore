@@ -1,0 +1,21 @@
+# Only the personal layout, mods and keys are tracked.
+# Everything else is written by Herdr or is this machine's state.
+/*
+!/.gitignore
+!/README.md
+!/keys.json
+!/layouts/
+/layouts/*
+!/layouts/tj-main.json
+!/mods/
+/mods/*
+!/mods/tj-files/
+!/mods/tj-changes/
+!/mods/tj-files-toggle/
+!/mods/tj-changes-toggle/
+!/mods/tj-webstorm/
+
+# Rewritten by Herdr on every start.
+*.d.ts
+jsconfig.json
+.DS_Store

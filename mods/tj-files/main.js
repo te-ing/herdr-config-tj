@@ -486,6 +486,7 @@ export default class Files extends View {
   }
 
   // ⌘Enter copies the path and closes the panel. ⌘F finds. A preview has its own keys.
+  // Escape empties the search box, then closes the panel.
   // Search results: ↑/↓ pick one, Enter in the search box opens it.
   // Otherwise the tree works like Finder's list view.
   onKeyDown(e, cx) {
@@ -493,6 +494,7 @@ export default class Files extends View {
     if (e.keystroke === "cmd-enter" && !this.inputFocused) handled = this.copyPathAndClose(cx);
     else if (e.keystroke === "cmd-f") handled = this.startFind(cx);
     else if (this.file) handled = this.previewKey(e, cx);
+    else if (e.key === "escape") handled = this.clearSearchOrClose();
     else if (this.query) handled = this.resultKey(e);
     else handled = this.treeKey(e, cx);
     if (!handled) return;
@@ -517,6 +519,18 @@ export default class Files extends View {
     const path = this.file ?? this.treeSelected;
     if (!path || !this.root) return false;
     cx.write_to_clipboard(`${this.root}/${path}`);
+    return this.closePanel();
+  }
+
+  // Escape outside a preview: first empties the search box, then closes the panel.
+  clearSearchOrClose() {
+    if (!this.input.value()) return this.closePanel();
+    this.input.set_value(""); this.clearSearch();
+    return true;
+  }
+
+  // Hides the panel and gives the keyboard back to the terminal.
+  closePanel() {
     run("layout.hide", { id: "panel" });
     const pane = focused()?.pane;
     if (pane) run("pane.focus", { pane });

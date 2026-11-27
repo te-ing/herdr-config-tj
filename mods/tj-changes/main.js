@@ -366,12 +366,21 @@ export default class Changes extends View {
     run("layout.select", { stack: "panel-body", child: "files" });
   }
 
+  // Hides the panel and gives the keyboard back to the terminal.
+  closePanel() {
+    run("layout.hide", { id: "panel" });
+    const pane = focused()?.pane;
+    if (pane) run("pane.focus", { pane });
+  }
+
   // ↑/↓ pick the file, Enter opens it in Files at the line in view, ⌘↑/⌘↓ scroll the open diff like the mouse wheel, PageUp/PageDown
-  // by a screen. Not while typing a commit message, which keeps its own keys.
+  // by a screen. Escape closes the panel. Not while typing a commit message, which keeps
+  // its own keys: Escape there only leaves the message box.
   onKeyDown(e, cx) {
     const arrow = e.key === "up" || e.key === "down", { platform, control, alt, shift } = e.modifiers;
     if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); }
     else if (this.typing) return;
+    else if (e.key === "escape") this.closePanel();
     else if (e.key === "enter" && this.open) this.openInFiles();
     else if (arrow && platform && !control && !alt && !shift) { if (this.rows.length) this.scrollDiff(e.key); }
     else if (arrow && !platform && !control && !alt && !shift) this.moveSelection(e.key === "down" ? 1 : -1, cx);
